@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>DaHood Hub</title>
+  <style>
+    :root{
+      --dockH: 78px;
+
+      --bg0:#06070a;
+      --bg1:#0a0d14;
+      --panel:#0c1220cc;
+      --panel2:#0a0f18cc;
+      --stroke:rgba(255,255,255,.11);
+      --stroke2:rgba(255,255,255,.07);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.64);
+      --muted2:rgba(255,255,255,.42);
+
+      --brass:#f2b24b;
+      --ice:#7dd3ff;
+      --ink:#0b0f18;
+
+      --shadow: 0 18px 70px rgba(0,0,0,.55);
+      --blur: blur(18px);
+
+      --r1: 18px;
+      --r2: 26px;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --serif: ui-serif, Georgia, "Times New Roman", serif;
+
+      --bootFade: 2.6s;
+      --uiFade: .65s;
+    }
+
+    [data-theme="light"]{
+      --bg0:#f6f8fc;
+      --bg1:#edf2f8;
+      --panel:#ffffffcc;
+      --panel2:#ffffffb8;
+      --stroke:rgba(0,0,0,.12);
+      --stroke2:rgba(0,0,0,.07);
+      --text:rgba(10,14,22,.92);
+      --muted:rgba(10,14,22,.62);
+      --muted2:rgba(10,14,22,.42);
+      --shadow: 0 16px 55px rgba(0,0,0,.16);
+      --blur: blur(14px);
+      --ink:#f2f4f8;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1100px 720px at 10% 12%, rgba(125,211,255,.10), transparent 58%),
+        radial-gradient(1000px 740px at 86% 35%, rgba(242,178,75,.10), transparent 62%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* Real site background layer */
+    .bgImg{
+      position:fixed; inset:0;
+      background-image: url("9cb1f2778cd0f114e3bd71fa9f5a1890.jpg");
+      background-size: cover;
+      background-position: center;
+      filter: saturate(.9) contrast(1.08);
+      opacity: .18;
+      transform: scale(1.02);
+      pointer-events:none;
+      z-index:0;
+    }
+    [data-theme="light"] .bgImg{opacity:.10; filter:saturate(.92) contrast(1.02)}
+
+    /* Blueprint grid */
+    .grid{
+      position:fixed; inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 58px 58px;
+      opacity:.085;
+      mix-blend-mode: overlay;
+      z-index:1;
+    }
+    [data-theme="light"] .grid{opacity:.06; mix-blend-mode:multiply}
+
+    /* Fog / glow */
+    .fog{
+      position:fixed; inset:-25%;
+      pointer-events:none;
+      filter: blur(46px);
+      opacity:.33;
+      background:
+        radial-gradient(800px 520px at 18% 30%, rgba(125,211,255,.14), transparent 62%),
+        radial-gradient(760px 560px at 76% 58%, rgba(242,178,75,.12), transparent 62%),
+        radial-gradient(700px 520px at 52% 22%, rgba(255,255,255,.08), transparent 62%);
+      animation: drift 14s ease-in-out infinite alternate;
+      transform: translateZ(0);
+      z-index:2;
+    }
+    @keyframes drift{
+      0%{transform: translate(-2%, -1%) scale(1.02)}
+      100%{transform: translate(2%, 1.5%) scale(1.04)}
+    }
+
+    /* Cursor spotlight + subtle trailing ring */
+    .spot{
+      position:fixed; inset:0;
+      pointer-events:none;
+      background: radial-gradient(200px 200px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.14), transparent 58%);
+      mix-blend-mode: overlay;
+      opacity:.55;
+      transition: opacity .2s ease;
+      z-index:3;
+    }
+    [data-theme="light"] .spot{
+      background: radial-gradient(220px 220px at var(--mx,50%) var(--my,50%), rgba(0,0,0,.10), transparent 62%);
+      mix-blend-mode: multiply;
+      opacity:.35;
+    }
+    .ring{
+      position:fixed;
+      left: var(--rx,50%);
+      top: var(--ry,50%);
+      width: 18px; height:18px;
+      border-radius: 99px;
+      border: 1px solid rgba(125,211,255,.35);
+      box-shadow: 0 0 0 10px rgba(125,211,255,.08);
+      transform: translate(-50%,-50%);
+      pointer-events:none;
+      opacity:.65;
+      z-index:4;
+    }
+    [data-theme="light"] .ring{
+      border: 1px solid rgba(0,0,0,.25);
+      box-shadow: 0 0 0 10px rgba(0,0,0,.06);
+      opacity:.35;
+    }
+
+    /* Boot / enter overlay (KEEP THIS) */
+    .boot{
+      position:fixed; inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.92), rgba(0,0,0,.70)),
+        url("9cb1f2778cd0f114e3bd71fa9f5a1890.jpg");
+      background-size: cover;
+      background-position:center;
+      z-index:60;
+      opacity:1;
+      transition: opacity var(--bootFade) ease;
+    }
+    [data-theme="light"] .boot{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.70)),
+        url("9cb1f2778cd0f114e3bd71fa9f5a1890.jpg");
+    }
+    .boot.hide{opacity:0; pointer-events:none}
+
+    .bootCard{
+      width:min(760px, 100%);
+      border-radius: 28px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(10,12,18,.58);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    [data-theme="light"] .bootCard{
+      border:1px solid rgba(0,0,0,.12);
+      background: rgba(255,255,255,.60);
+    }
+    .bootTop{
+      display:flex; gap:14px;
+      align-items:center;
+      padding:18px 18px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    [data-theme="light"] .bootTop{border-bottom:1px solid rgba(0,0,0,.08)}
+    .sig{
+      width:46px; height:46px;
+      border-radius:16px;
+      background: linear-gradient(135deg, rgba(242,178,75,.22), rgba(125,211,255,.18));
+      border:1px solid rgba(255,255,255,.14);
+      display:grid; place-items:center;
+      font-family: var(--mono);
+      letter-spacing:.08em;
+      user-select:none;
+    }
+    [data-theme="light"] .sig{border:1px solid rgba(0,0,0,.10)}
+    .bootTitle{line-height:1.1; min-width:0;}
+    .bootTitle h1{
+      margin:0;
+      font-family: var(--serif);
+      font-weight:800;
+      font-size: 21px;
+      letter-spacing:.02em;
+    }
+    .bootTitle p{
+      margin:6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .bootBody{
+      padding:16px 18px 18px;
+      display:grid;
+      gap:14px;
+    }
+    .bootLine{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+    }
+    [data-theme="light"] .bootLine{
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.55);
+    }
+    .bootLine b{font-family:var(--mono); font-size:12px; letter-spacing:.06em}
+    .bootLine span{color:var(--muted); font-size:12px; font-family:var(--mono)}
+    .bootBtns{display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      appearance:none; border:none; cursor:pointer;
+      border-radius: 14px;
+      padding:10px 12px;
+      font-weight:800;
+      font-size: 12px;
+      letter-spacing:.02em;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(242,178,75,.22), rgba(125,211,255,.14));
+      border:1px solid rgba(255,255,255,.14);
+      transition: transform .15s ease, filter .15s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .btn:hover{transform: translateY(-1px); filter: brightness(1.06)}
+    .btn:active{transform: translateY(0px) scale(.99)}
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--text);
+    }
+    [data-theme="light"] .btn.secondary{
+      background: rgba(0,0,0,.05);
+      border:1px solid rgba(0,0,0,.10);
+    }
+
+    /* App */
+    .app{
+      height: 100dvh;
+      padding: 14px;
+      padding-bottom: calc(14px + var(--dockH) + env(safe-area-inset-bottom));
+      display:grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      opacity:0;
+      transform: translateY(10px);
+      animation: appIn var(--uiFade) ease forwards;
+      animation-delay: 1.15s;
+      position:relative;
+      z-index:10;
+      overflow:hidden;
+    }
+    @keyframes appIn{
+      to{opacity:1; transform: translateY(0)}
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: var(--r2);
+      border:1px solid var(--stroke);
+      background: var(--panel);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    header:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(520px 200px at 18% 30%, rgba(242,178,75,.20), transparent 60%),
+        radial-gradient(520px 200px at 78% 60%, rgba(125,211,255,.18), transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.04), transparent 55%);
+      opacity:.95;
+      pointer-events:none;
+    }
+    header > *{position:relative; z-index:1}
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .brand .mark{
+      width:42px; height:42px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      font-family: var(--mono);
+      letter-spacing:.08em;
+      user-select:none;
+    }
+    .brand .txt{min-width:0; display:grid; gap:2px}
+    .brand .txt h2{
+      margin:0;
+      font-family: var(--serif);
+      font-size: 16px;
+      letter-spacing:.02em;
+    }
+    .brand .txt small{
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 54vw;
+    }
+
+    .topControls{
+      display:flex; gap:10px; align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:flex; align-items:center; gap:10px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      backdrop-filter: var(--blur);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    [data-theme="light"] .pill{background: rgba(0,0,0,.04)}
+    .pill strong{color: var(--text); font-weight:900; letter-spacing:.04em}
+
+    .toggle{
+      width:46px; height:36px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      display:grid; place-items:center;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .toggle:hover{transform: translateY(-1px); filter: brightness(1.06)}
+    .toggle:active{transform: translateY(0px) scale(.99)}
+    [data-theme="light"] .toggle{background: rgba(0,0,0,.04)}
+
+    /* Layout: NEW (not your old project look) */
+    main{
+      height:100%;
+      min-height:0;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 980px){
+      main{grid-template-columns: 1fr; grid-template-rows: auto 1fr}
+    }
+
+    .panel{
+      border-radius: var(--r2);
+      border:1px solid var(--stroke);
+      background: var(--panel);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      min-height: 0;
+      position:relative;
+    }
+
+    /* left column becomes a "file cabinet" style */
+    .leftCol{
+      display:grid;
+      grid-template-rows: auto 1fr;
+      min-height:0;
+    }
+
+    .panelTitle{
+      padding: 14px 14px 10px;
+      display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+      border-bottom:1px solid var(--stroke2);
+    }
+    .panelTitle h3{
+      margin:0;
+      font-family: var(--serif);
+      font-size: 14px;
+      letter-spacing:.02em;
+    }
+    .panelTitle small{
+      color: var(--muted2);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .searchBox{
+      padding: 10px 12px 12px;
+      border-bottom:1px solid var(--stroke2);
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .searchBox input{
+      width:100%;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline:none;
+    }
+    [data-theme="light"] .searchBox input{background: rgba(0,0,0,.04)}
+    .searchBox input::placeholder{color: var(--muted2)}
+    .chip{
+      white-space:nowrap;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      padding: 10px 12px;
+      border-radius: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .chip:hover{transform: translateY(-1px); filter: brightness(1.06)}
+    .chip:active{transform: translateY(0px) scale(.99)}
+    [data-theme="light"] .chip{background: rgba(0,0,0,.04)}
+
+    /* Leaderboard list FIXED (no cutoff) */
+    .list{
+      padding: 10px;
+      display:grid;
+      gap: 8px;
+      overflow:auto;
+      min-height: 0;
+      height: calc(100% - 0px);
+      padding-bottom: 22px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 10px;
+      border-radius: 18px;
+      border:1px solid var(--stroke2);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      position:relative;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+      user-select:none;
+    }
+    [data-theme="light"] .row{background: rgba(0,0,0,.03)}
+    /* extra box behind on hover */
+    .row:before{
+      content:"";
+      position:absolute;
+      inset:-8px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.04);
+      opacity:0;
+      transform: translateY(2px);
+      transition: opacity .15s ease, transform .15s ease;
+      z-index:0;
+    }
+    [data-theme="light"] .row:before{background: rgba(0,0,0,.04)}
+    .row:hover{transform: translateY(-1px); border-color: var(--stroke)}
+    .row:hover:before{opacity:1; transform: translateY(0)}
+    .row.active{
+      background: rgba(125,211,255,.10);
+      border-color: rgba(125,211,255,.25);
+      box-shadow: 0 10px 30px rgba(125,211,255,.10);
+    }
+    .row > *{position:relative; z-index:1}
+
+    .rank{
+      width:34px;
+      text-align:center;
+      font-family: var(--mono);
+      font-weight:900;
+      letter-spacing:.06em;
+      color: var(--muted);
+    }
+    .ava{
+      width:44px; height:44px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      overflow:hidden;
+      flex: 0 0 auto;
+      display:grid; place-items:center;
+    }
+    .ava img{width:100%; height:100%; object-fit: contain;}
+    .who{min-width:0; display:grid; gap:2px;}
+    .who b{font-size: 13px; letter-spacing:.01em;}
+    .who span{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 190px;
+    }
+    .heat{
+      margin-left:auto;
+      display:flex; align-items:center; gap:6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius: 99px;
+      background: var(--brass);
+      box-shadow: 0 0 0 6px rgba(242,178,75,.10);
+    }
+
+    /* Right side: NEW “intel board” */
+    .rightCol{
+      min-height:0;
+      display:grid;
+      grid-template-rows: 220px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 980px){
+      .rightCol{grid-template-rows: auto auto}
+    }
+
+    .hero{
+      padding: 14px;
+      display:grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      align-items:center;
+      position:relative;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(480px 180px at 18% 28%, rgba(125,211,255,.14), transparent 60%),
+        radial-gradient(520px 220px at 78% 70%, rgba(242,178,75,.12), transparent 60%);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .hero > *{position:relative; z-index:1}
+
+    .bigAva{
+      width:150px; height:150px;
+      border-radius: 34px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      display:grid; place-items:center;
+      overflow:hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+    }
+    .bigAva img{width:100%; height:100%; object-fit: contain;}
+
+    .heroInfo{min-width:0; display:grid; gap:10px;}
+    .heroInfo h1{
+      margin:0;
+      font-family: var(--serif);
+      font-size: 24px;
+      letter-spacing:.02em;
+    }
+    .subline{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    [data-theme="light"] .tag{background: rgba(0,0,0,.04)}
+    .tag i{
+      width:10px; height:10px;
+      border-radius: 99px;
+      background: var(--ice);
+      box-shadow: 0 0 0 6px rgba(125,211,255,.10);
+    }
+    .tag.brass i{background: var(--brass); box-shadow:0 0 0 6px rgba(242,178,75,.10)}
+
+    .heroBtns{display:flex; gap:10px; flex-wrap:wrap;}
+    .heroBtns .btn{padding:10px 12px; border-radius:14px}
+
+    /* Intel board */
+    .intel{
+      padding: 14px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 12px;
+      min-height:0;
+    }
+    @media (max-width: 980px){
+      .intel{grid-template-columns: 1fr; grid-template-rows: auto auto}
+    }
+
+    .card{
+      border-radius: 20px;
+      border:1px solid var(--stroke2);
+      background: rgba(255,255,255,.04);
+      overflow:hidden;
+      min-height:0;
+      display:grid;
+    }
+    [data-theme="light"] .card{background: rgba(0,0,0,.03)}
+
+    .cardHead{
+      padding: 12px 12px 10px;
+      border-bottom:1px solid var(--stroke2);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .cardHead b{
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing:.10em;
+      text-transform: uppercase;
+    }
+    .cardHead span{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+    }
+
+    /* Stats: only update on click */
+    .stats{
+      padding: 12px;
+      display:grid;
+      gap: 10px;
+      overflow:auto;
+      min-height:0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bar{
+      display:grid;
+      gap:6px;
+    }
+    .barTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meter{
+      height: 12px;
+      border-radius: 99px;
+      border:1px solid var(--stroke2);
+      background: rgba(0,0,0,.22);
+      overflow:hidden;
+      position:relative;
+    }
+    [data-theme="light"] .meter{background: rgba(0,0,0,.06)}
+    .fill{
+      height:100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(125,211,255,.75), rgba(242,178,75,.70));
+      box-shadow: 0 0 0 10px rgba(125,211,255,.06);
+      transition: width .65s cubic-bezier(.2,.9,.2,1);
+    }
+
+    /* Preview area: clip OR TikTok card */
+    .preview{
+      min-height:0;
+      display:grid;
+      grid-template-rows: auto 1fr;
+    }
+    .previewBody{
+      padding: 12px;
+      display:grid;
+      gap: 10px;
+      min-height:0;
+    }
+
+    .clipWrap{
+      border-radius: 18px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      background:
+        radial-gradient(220px 160px at 20% 20%, rgba(125,211,255,.10), transparent 62%),
+        radial-gradient(260px 180px at 80% 70%, rgba(242,178,75,.10), transparent 62%),
+        rgba(0,0,0,.20);
+      aspect-ratio: 16/9;
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+    [data-theme="light"] .clipWrap{background: rgba(0,0,0,.04)}
+    .clipWrap video{
+      width:100%;
+      height:100%;
+      object-fit: contain; /* IMPORTANT: NO CROP */
+      background: rgba(0,0,0,.28);
+    }
+    .clipOverlay{
+      position:absolute;
+      left:10px; top:10px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.35);
+      backdrop-filter: var(--blur);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events:none;
+    }
+    [data-theme="light"] .clipOverlay{background: rgba(255,255,255,.60)}
+    .clipOverlay i{
+      width:9px; height:9px;
+      border-radius:99px;
+      background: var(--brass);
+      box-shadow: 0 0 0 6px rgba(242,178,75,.10);
+    }
+
+    .tiktokCard{
+      border-radius: 18px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      padding: 12px;
+      display:grid;
+      gap: 10px;
+    }
+    [data-theme="light"] .tiktokCard{background: rgba(0,0,0,.03)}
+    .tiktokCard .line{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tiktokCard .big{
+      font-family: var(--serif);
+      font-size: 16px;
+      color: var(--text);
+      margin:0;
+    }
+
+    /* Dim effect when focusing a profile */
+    .dimLayer{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.0);
+      pointer-events:none;
+      transition: background .35s ease;
+      z-index:9;
+    }
+    .dimLayer.on{background: rgba(0,0,0,.22)}
+    [data-theme="light"] .dimLayer.on{background: rgba(0,0,0,.08)}
+
+    /* Dock */
+    .dock{
+      position:fixed;
+      left: 14px; right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      height: var(--dockH);
+      border-radius: 22px;
+      border:1px solid var(--stroke);
+      background: var(--panel2);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      z-index:20;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 12px 12px;
+    }
+    .dock .play{
+      width: 74px;
+      height: 44px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      font-family: var(--mono);
+      font-weight:900;
+      color: var(--text);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .dock .play:hover{transform: translateY(-1px); filter:brightness(1.06)}
+    .dock .play:active{transform: translateY(0px) scale(.99)}
+    [data-theme="light"] .dock .play{background: rgba(0,0,0,.04)}
+
+    .track{
+      min-width:0;
+      flex: 1;
+      display:grid;
+      gap: 4px;
+    }
+    .track b{
+      font-family: var(--serif);
+      font-size: 14px;
+      margin:0;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .track small{
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: 11px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .vol{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      width: 180px;
+      max-width: 42vw;
+    }
+    .vol label{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+      white-space:nowrap;
+    }
+    .vol input{width:100%}
+
+    /* little “safe” hint */
+    .hint{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+      padding: 10px 12px 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bgImg"></div>
+  <div class="grid"></div>
+  <div class="fog"></div>
+  <div class="spot" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="dimLayer" id="dimLayer" aria-hidden="true"></div>
+
+  <!-- BOOT / ENTER -->
+  <div class="boot" id="boot">
+    <div class="bootCard">
+      <div class="bootTop">
+        <div class="sig">DH</div>
+        <div class="bootTitle">
+          <h1>DaHood Hub</h1>
+          <p>private intel • stat readout • clips archive</p>
+        </div>
+      </div>
+      <div class="bootBody">
+        <div class="bootLine"><b>STATUS</b><span id="bootStatus">offline</span></div>
+        <div class="bootLine"><b>MODE</b><span>demo / local assets</span></div>
+        <div class="bootLine"><b>AUDIO</b><span>autoplay (tap if blocked)</span></div>
+        <div class="bootBtns">
+          <button class="btn" id="enterBtn">ENTER</button>
+          <button class="btn secondary" id="themeBtn">TOGGLE THEME</button>
+        </div>
+        <div class="hint">Tip: clips autoplay muted (browser rules). Music is separate & controllable.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="app" aria-hidden="false">
+    <header>
+      <div class="brand">
+        <div class="mark">HUB</div>
+        <div class="txt">
+          <h2>DaHood Hub</h2>
+          <small id="subtitle">select a profile to view stats + preview</small>
+        </div>
+      </div>
+
+      <div class="topControls">
+        <div class="pill"><strong id="onlineDot">●</strong> <span id="modeLabel">armed: yes</span></div>
+        <button class="toggle" id="toggleTheme" title="toggle theme">☼</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT -->
+      <section class="panel leftCol">
+        <div class="panelTitle">
+          <h3>Leaderboard</h3>
+          <small id="countLabel">0 profiles</small>
+        </div>
+
+        <div class="searchBox">
+          <input id="search" placeholder="search: name / rank / link" autocomplete="off" />
+          <div class="chip" id="chipFocus">FOCUS</div>
+        </div>
+
+        <div class="list" id="list"></div>
+      </section>
+
+      <!-- RIGHT -->
+      <section class="rightCol">
+        <section class="panel hero">
+          <div class="bigAva"><img id="heroImg" alt="" /></div>
+          <div class="heroInfo">
+            <h1 id="heroName">—</h1>
+            <div class="subline" id="heroLine">rank: — • heat: —</div>
+            <div class="subline">
+              <span class="tag brass"><i></i><span id="heroRankTag">RANK —</span></span>
+              <span class="tag"><i></i><span id="heroArmed">armed: yes</span></span>
+            </div>
+            <div class="heroBtns">
+              <a class="btn secondary" id="robloxBtn" target="_blank" rel="noreferrer">Roblox</a>
+              <a class="btn secondary" id="tiktokBtn" target="_blank" rel="noreferrer">TikTok</a>
+              <button class="btn" id="copyBtn">COPY LINKS</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel intel">
+          <!-- STATS -->
+          <div class="card">
+            <div class="cardHead">
+              <b>STAT READOUT</b>
+              <span id="statHint">tap a player to load</span>
+            </div>
+            <div class="stats" id="stats"></div>
+          </div>
+
+          <!-- PREVIEW -->
+          <div class="card preview">
+            <div class="cardHead">
+              <b>PREVIEW</b>
+              <span id="previewHint">clip / tiktok</span>
+            </div>
+
+            <div class="previewBody" id="previewBody">
+              <div class="clipWrap" id="clipWrap">
+                <div class="clipOverlay"><i></i><span id="clipLabel">no selection</span></div>
+                <video id="clipVideo" playsinline muted loop preload="metadata"></video>
+              </div>
+
+              <div class="tiktokCard" id="fallbackCard" style="display:none;">
+                <p class="big" id="fallbackTitle">No clip uploaded</p>
+                <div class="line">
+                  <span id="fallbackText">If there’s a TikTok, use that instead.</span>
+                  <span id="fallbackBadge">n/a</span>
+                </div>
+                <a class="btn secondary" id="fallbackBtn" target="_blank" rel="noreferrer">OPEN LINK</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- MUSIC DOCK -->
+  <div class="dock" id="dock">
+    <button class="play" id="musicToggle">PAUSE</button>
+    <div class="track">
+      <b id="trackName">Yrrr Mind</b>
+      <small id="trackMeta">armed: yes • volume ducks when focusing</small>
+    </div>
+    <div class="vol">
+      <label for="vol">VOL</label>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.55" />
+    </div>
+    <audio id="music" src="Yrrr Mind.mp3" preload="auto" loop></audio>
+  </div>
+
+  <script>
+    // ---------------------------
+    // DATA (RANK ORDER FIXED)
+    // #1 osa
+    // #5 abby
+    // 2nd to last siknon
+    // last kao
+    // ---------------------------
+    const players = [
+      {
+        name:"osa",
+        img:"osa.webp",
+        roblox:"https://www.roblox.com/users/4816113527/profile",
+        tiktok:"https://www.tiktok.com/@owsuh",
+        clip:"https://pub-2153c0b5cf364c0f96182eb23feef117.r2.dev/Replay_2025-12-27_15-27-56_-_Trim%20(1).mp4",
+        heat: 94
+      },
+      {
+        name:"dior",
+        img:"dior.webp",
+        roblox:"https://www.roblox.com/users/1005908/profile",
+        tiktok:null,
+        clip:"https://pub-2153c0b5cf364c0f96182eb23feef117.r2.dev/fuck_niggers.mp4",
+        heat: 90
+      },
+      {
+        name:"fleur",
+        img:"fleur.webp",
+        roblox:"https://www.roblox.com/users/332598720/profile",
+        tiktok:"https://www.tiktok.com/@fleurologys",
+        clip:null,
+        heat: 86
+      },
+      {
+        name:"mello",
+        img:"mello.webp",
+        roblox:"https://www.roblox.com/users/1985010281/profile",
+        tiktok:"https://www.tiktok.com/@c6rmello/video/7559576122480971063",
+        clip:null,
+        heat: 84
+      },
+      {
+        name:"abby",
+        img:"abby.webp",
+        roblox:"https://www.roblox.com/users/9684233015/profile",
+        tiktok:null,
+        clip:"https://pub-2153c0b5cf364c0f96182eb23feef117.r2.dev/b6773857-1d40-48b1-b305-868623d08cee.mp4",
+        heat: 82
+      },
+      {
+        name:"swervo",
+        img:"swervo.webp",
+        roblox:"https://www.roblox.com/users/2473102550/profile",
+        tiktok:"https://www.tiktok.com/@miloolololol",
+        clip:null,
+        heat: 78
+      },
+      {
+        name:"dtb bullet",
+        img:"dtb.webp",
+        roblox:"https://www.roblox.com/users/2395613299/profile",
+        tiktok:"https://www.tiktok.com/@dahood",
+        clip:null,
+        heat: 76
+      },
+      {
+        name:"cona",
+        img:"cona.webp",
+        roblox:"https://www.roblox.com/users/1425294690/profile",
+        tiktok:"https://www.tiktok.com/@c6nas",
+        clip:"https://pub-2153c0b5cf364c0f96182eb23feef117.r2.dev/Desktop_2025.12....2.DVR_-_Trim.mp4",
+        heat: 74
+      },
+      {
+        name:"brooklyn",
+        img:"brooklyn.webp",
+        roblox:"https://www.roblox.com/users/112504/profile",
+        tiktok:"https://www.tiktok.com/@br0.0klyn",
+        clip:null,
+        heat: 71
+      },
+      {
+        name:"iris",
+        img:"iris.webp",
+        roblox:"https://www.roblox.com/users/8776516658/profile",
+        tiktok:"https://www.tiktok.com/@xoaful",
+        clip:null, // user confirmed iris NO clip
+        heat: 72
+      },
+      {
+        name:"cirv",
+        img:"cirv.webp",
+        roblox:"https://www.roblox.com/users/552354885/profile",
+        tiktok:"https://www.tiktok.com/@cirvice",
+        clip:null,
+        heat: 70
+      },
+      {
+        name:"xsolluh",
+        img:"xsolluh.png",
+        roblox:null,
+        tiktok:null,
+        clip:null,
+        heat: 66
+      },
+      {
+        name:"siknon",
+        img:"siknon.png",
+        roblox:"https://www.roblox.com/banned-user/7215757105/profile",
+        tiktok:"https://www.tiktok.com/@siknon",
+        clip:null,
+        heat: 61
+      },
+      {
+        name:"kao",
+        img:"kao.webp",
+        roblox:"https://www.roblox.com/users/3737181312/profile",
+        tiktok:"https://www.tiktok.com/@hwauntedollys",
+        clip:null,
+        heat: 58
+      }
+    ];
+
+    // Rank-based stat scaling (higher rank => higher stats)
+    // Stats only animate when you CLICK a player (no random popping).
+    const statDefs = [
+      { key:"aim", label:"Aim" },
+      { key:"movement", label:"Movement" },
+      { key:"tracking", label:"Tracking" },
+      { key:"gamesense", label:"Game Sense" },
+      { key:"clutch", label:"Clutch" },
+      { key:"style", label:"Style" }
+    ];
+
+    const $ = (q)=>document.querySelector(q);
+    const listEl = $("#list");
+    const statsEl = $("#stats");
+    const heroImg = $("#heroImg");
+    const heroName = $("#heroName");
+    const heroLine = $("#heroLine");
+    const heroRankTag = $("#heroRankTag");
+    const robloxBtn = $("#robloxBtn");
+    const tiktokBtn = $("#tiktokBtn");
+    const copyBtn = $("#copyBtn");
+    const countLabel = $("#countLabel");
+    const search = $("#search");
+    const dimLayer = $("#dimLayer");
+
+    const clipVideo = $("#clipVideo");
+    const clipLabel = $("#clipLabel");
+    const fallbackCard = $("#fallbackCard");
+    const fallbackTitle = $("#fallbackTitle");
+    const fallbackText = $("#fallbackText");
+    const fallbackBadge = $("#fallbackBadge");
+    const fallbackBtn = $("#fallbackBtn");
+
+    const boot = $("#boot");
+    const enterBtn = $("#enterBtn");
+    const themeBtn = $("#themeBtn");
+    const toggleTheme = $("#toggleTheme");
+    const bootStatus = $("#bootStatus");
+
+    const music = $("#music");
+    const musicToggle = $("#musicToggle");
+    const vol = $("#vol");
+    const chipFocus = $("#chipFocus");
+
+    let selectedIndex = 0;
+    let focusMode = true; // dims + ducks volume when selecting
+
+    function setTheme(next){
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("dh_theme", next);
+      toggleTheme.textContent = next === "light" ? "☾" : "☼";
+    }
+    function toggle(){
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      setTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+    function rankStats(rankIndex){
+      // rankIndex 0 is best
+      const t = 1 - (rankIndex / Math.max(1, players.length-1));
+      // shape curve so top stands out, bottom still has something
+      const base = 28 + (t*t) * 72; // 28..100
+      return {
+        aim: clamp(base + 8, 0, 100),
+        movement: clamp(base - 4, 0, 100),
+        tracking: clamp(base + 2, 0, 100),
+        gamesense: clamp(base - 1, 0, 100),
+        clutch: clamp(base - 8, 0, 100),
+        style: clamp(base + 5, 0, 100)
+      };
+    }
+
+    function rowTemplate(p, idx){
+      const rank = String(idx+1).padStart(2,"0");
+      const tk = p.tiktok ? "tiktok link" : "tiktok n/a";
+      return `
+        <div class="row" data-idx="${idx}" role="button" tabindex="0" aria-label="Open ${p.name}">
+          <div class="rank">${rank}</div>
+          <div class="ava"><img src="${p.img}" alt="${p.name} avatar"></div>
+          <div class="who">
+            <b>${p.name}</b>
+            <span>${tk}</span>
+          </div>
+          <div class="heat"><span class="dot"></span> heat ${p.heat ?? "n/a"}</div>
+        </div>
+      `;
+    }
+
+    function renderList(filter=""){
+      const f = filter.trim().toLowerCase();
+      listEl.innerHTML = "";
+      players.forEach((p, idx)=>{
+        const hay = `${idx+1} ${p.name} ${p.roblox||""} ${p.tiktok||""}`.toLowerCase();
+        if(!f || hay.includes(f)){
+          listEl.insertAdjacentHTML("beforeend", rowTemplate(p, idx));
+        }
+      });
+
+      // apply active class
+      [...document.querySelectorAll(".row")].forEach(r=>{
+        const idx = Number(r.dataset.idx);
+        r.classList.toggle("active", idx === selectedIndex);
+      });
+
+      countLabel.textContent = `${players.length} profiles`;
+    }
+
+    function duckMusic(on){
+      if(!music) return;
+      const target = on ? Math.min(0.25, Number(vol.value)) : Number(vol.value);
+      music.volume = target;
+    }
+
+    function updatePreview(p){
+      // If clip exists: show video, autoplay muted loop, NO CROP (contain)
+      // If no clip: show fallback card with TikTok/Roblox link
+      if(p.clip){
+        fallbackCard.style.display = "none";
+        clipVideo.style.display = "block";
+        clipLabel.textContent = `${p.name} • clip`;
+        clipVideo.src = p.clip;
+
+        // Attempt autoplay (works muted)
+        clipVideo.muted = true;
+        clipVideo.loop = true;
+        clipVideo.playsInline = true;
+        clipVideo.play().catch(()=>{/* autoplay may fail until user interacts */});
+      }else{
+        clipVideo.pause();
+        clipVideo.removeAttribute("src");
+        clipVideo.load();
+
+        clipLabel.textContent = `${p.name} • no clip`;
+        fallbackCard.style.display = "grid";
+        clipVideo.style.display = "block"; // keep wrap consistent
+
+        if(p.tiktok){
+          fallbackTitle.textContent = "No clip uploaded";
+          fallbackText.textContent = "Use TikTok as the preview instead.";
+          fallbackBadge.textContent = "tiktok";
+          fallbackBtn.href = p.tiktok;
+          fallbackBtn.textContent = "OPEN TIKTOK";
+          fallbackBtn.style.display = "inline-flex";
+        }else if(p.roblox){
+          fallbackTitle.textContent = "No clip uploaded";
+          fallbackText.textContent = "No TikTok linked — use Roblox profile.";
+          fallbackBadge.textContent = "roblox";
+          fallbackBtn.href = p.roblox;
+          fallbackBtn.textContent = "OPEN ROBLOX";
+          fallbackBtn.style.display = "inline-flex";
+        }else{
+          fallbackTitle.textContent = "No clip uploaded";
+          fallbackText.textContent = "Mysterious. No links attached.";
+          fallbackBadge.textContent = "n/a";
+          fallbackBtn.href = "#";
+          fallbackBtn.textContent = "N/A";
+          fallbackBtn.style.display = "none";
+        }
+      }
+    }
+
+    function updateStats(p, idx){
+      const stats = rankStats(idx);
+      statsEl.innerHTML = "";
+      statDefs.forEach(def=>{
+        const val = stats[def.key];
+        const line = document.createElement("div");
+        line.className = "bar";
+        line.innerHTML = `
+          <div class="barTop">
+            <span>${def.label}</span>
+            <span>${Math.round(val)}</span>
+          </div>
+          <div class="meter"><div class="fill" style="width:0%"></div></div>
+        `;
+        statsEl.appendChild(line);
+
+        // animate AFTER inserted (only on selection)
+        requestAnimationFrame(()=>{
+          const fill = line.querySelector(".fill");
+          fill.style.width = `${val}%`;
+        });
+      });
+      $("#statHint").textContent = `rank-based readout • loaded for ${p.name}`;
+    }
+
+    function setHero(p, idx){
+      heroImg.src = p.img;
+      heroImg.alt = `${p.name} avatar`;
+      heroName.textContent = p.name;
+      heroLine.textContent = `rank: #${idx+1} • heat: ${p.heat ?? "n/a"}`;
+      heroRankTag.textContent = `RANK #${idx+1}`;
+
+      robloxBtn.href = p.roblox || "#";
+      tiktokBtn.href = p.tiktok || "#";
+
+      robloxBtn.style.opacity = p.roblox ? "1" : ".5";
+      tiktokBtn.style.opacity = p.tiktok ? "1" : ".5";
+      robloxBtn.style.pointerEvents = p.roblox ? "auto" : "none";
+      tiktokBtn.style.pointerEvents = p.tiktok ? "auto" : "none";
+
+      updateStats(p, idx);
+      updatePreview(p);
+
+      // dim + music duck if focusMode on
+      if(focusMode){
+        dimLayer.classList.add("on");
+        duckMusic(true);
+        clearTimeout(setHero._t);
+        setHero._t = setTimeout(()=>{
+          dimLayer.classList.remove("on");
+          duckMusic(false);
+        }, 1200);
+      }
+    }
+
+    function select(idx){
+      selectedIndex = idx;
+
+      // update active rows
+      [...document.querySelectorAll(".row")].forEach(r=>{
+        r.classList.toggle("active", Number(r.dataset.idx) === idx);
+      });
+
+      const p = players[idx];
+      setHero(p, idx);
+    }
+
+    // Click / keyboard selection
+    listEl.addEventListener("click", (e)=>{
+      const row = e.target.closest(".row");
+      if(!row) return;
+      select(Number(row.dataset.idx));
+    });
+    listEl.addEventListener("keydown", (e)=>{
+      const row = e.target.closest(".row");
+      if(!row) return;
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        select(Number(row.dataset.idx));
+      }
+    });
+
+    // Search
+    search.addEventListener("input", ()=>{
+      renderList(search.value);
+    });
+
+    // Copy links
+    copyBtn.addEventListener("click", async ()=>{
+      const p = players[selectedIndex];
+      const lines = [
+        `name: ${p.name}`,
+        `rank: #${selectedIndex+1}`,
+        `roblox: ${p.roblox ?? "n/a"}`,
+        `tiktok: ${p.tiktok ?? "n/a"}`
+      ].join("\n");
+      try{
+        await navigator.clipboard.writeText(lines);
+        copyBtn.textContent = "COPIED";
+        setTimeout(()=>copyBtn.textContent="COPY LINKS", 900);
+      }catch{
+        alert(lines);
+      }
+    });
+
+    // Theme
+    themeBtn.addEventListener("click", toggle);
+    toggleTheme.addEventListener("click", toggle);
+
+    // Focus mode chip
+    chipFocus.addEventListener("click", ()=>{
+      focusMode = !focusMode;
+      chipFocus.textContent = focusMode ? "FOCUS" : "FREE";
+      $("#modeLabel").textContent = focusMode ? "armed: yes" : "armed: yes (free)";
+    });
+
+    // Music controls
+    vol.addEventListener("input", ()=>{
+      music.volume = Number(vol.value);
+    });
+
+    function playMusic(){
+      music.volume = Number(vol.value);
+      const p = music.play();
+      if(p && p.catch) p.catch(()=>{});
+      musicToggle.textContent = "PAUSE";
+      $("#bootStatus").textContent = "online";
+    }
+    function pauseMusic(){
+      music.pause();
+      musicToggle.textContent = "PLAY";
+    }
+    musicToggle.addEventListener("click", ()=>{
+      if(music.paused) playMusic();
+      else pauseMusic();
+    });
+
+    // Boot enter
+    enterBtn.addEventListener("click", ()=>{
+      boot.classList.add("hide");
+
+      // Start music (may require tap; this click counts)
+      playMusic();
+
+      // Ensure first selected plays its clip muted
+      select(0);
+    });
+
+    // Cursor effects
+    window.addEventListener("mousemove", (e)=>{
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty("--mx", x + "%");
+      document.documentElement.style.setProperty("--my", y + "%");
+
+      document.documentElement.style.setProperty("--rx", e.clientX + "px");
+      document.documentElement.style.setProperty("--ry", e.clientY + "px");
+    }, {passive:true});
+
+    // Init
+    (function init(){
+      // theme from storage
+      const saved = localStorage.getItem("dh_theme");
+      if(saved === "light" || saved === "dark") setTheme(saved);
+      else setTheme("dark");
+
+      // boot status
+      bootStatus.textContent = "standby";
+
+      // render list + set default hero WITHOUT animating randomly
+      renderList("");
+      select(0);
+
+      // Try autoplay music (some browsers block until user clicks)
+      playMusic();
+      // If blocked, the dock still works + boot enter counts as interaction.
+    })();
+  </script>
+</body>
+</html>
